@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TailEdge — Solana Long-Tail LP, Backtest &amp; Execution Risk Engine</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">TE</div>
+      <span class="brand-title">TailEdge</span>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Primary sections">
+      <button class="nav-tab active" data-tab="lp">LP Edge</button>
+      <button class="nav-tab" data-tab="backtest">Slippage Lab</button>
+      <button class="nav-tab" data-tab="audit">Onchain Audit</button>
+      <button class="nav-tab" data-tab="funding">Funding Radar</button>
+    </nav>
+
+    <div class="topbar-right">
+      <div class="search-box" style="width:150px">
+        <input id="global-search" type="text" placeholder="Search Solana pool…" style="width:100%;height:30px;padding:0 8px;background:var(--bg-panel);border:1px solid var(--border-strong);border-radius:4px;color:var(--text-primary);font-family:var(--font-mono);font-size:11px" />
+        <div id="search-dropdown" class="search-dropdown"></div>
+      </div>
+      <div id="health-pill" class="status-pill"><span class="dot warn"></span>SOLANA…</div>
+      <button id="phantom-btn" class="btn btn-sm">Phantom</button>
+      <a class="cg-badge" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">
+        Powered by CoinGecko API
+      </a>
+    </div>
+  </header>
+
+  <section id="preset-strip" class="preset-strip">
+    <span class="strip-label">Loading live Solana pools from CoinGecko API…</span>
+  </section>
+
+  <main class="container">
+    <!-- TAB 1: CLMM LP PLANNER -->
+    <section id="view-lp" class="view-panel active">
+      <div class="control-bar">
+        <div class="field grow">
+          <label for="lp-pool">Solana Pool Address</label>
+          <input id="lp-pool" type="text" placeholder="Paste any Solana Raydium / Orca / Meteora / PumpSwap pool address" />
+        </div>
+        <div class="field" style="width:120px">
+          <label for="lp-capital">Capital (USD)</label>
+          <input id="lp-capital" type="number" value="10000" min="100" step="500" />
+        </div>
+        <div class="field" style="width:105px">
+          <label for="lp-below">Range -%</label>
+          <input id="lp-below" type="number" value="15" min="1" max="90" step="1" />
+        </div>
+        <div class="field" style="width:105px">
+          <label for="lp-above">Range +%</label>
+          <input id="lp-above" type="number" value="15" min="1" max="300" step="1" />
+        </div>
+        <div class="field" style="width:110px">
+          <label for="lp-limit">Window (Hrs)</label>
+          <select id="lp-limit">
+            <option value="72">72h (3d)</option>
+            <option value="168" selected>168h (7d)</option>
+            <option value="336">336h (14d)</option>
+          </select>
+        </div>
+        <button id="lp-run" class="btn btn-primary">Simulate CLMM LP</button>
+      </div>
+      <div id="lp-output"><div class="loading">Initializing LP simulator…</div></div>
+      <footer id="lp-provenance" class="provenance-foot"></footer>
+    </section>
+
+    <!-- TAB 2: SLIPPAGE-AWARE BACKTESTER -->
+    <section id="view-backtest" class="view-panel">
+      <div class="control-bar">
+        <div class="field grow">
+          <label for="bt-pool">Solana Pool Address (Includes Distressed / Thin Pools)</label>
+          <input id="bt-pool" type="text" placeholder="Paste Solana pool address" />
+        </div>
+        <div class="field" style="width:165px">
+          <label for="bt-strategy">Strategy</label>
+          <select id="bt-strategy">
+            <option value="ema_cross" selected>EMA 6/18 Crossover</option>
+            <option value="bollinger_reversion">Bollinger Mean Reversion</option>
+            <option value="breakout_momentum">12-Bar Breakout</option>
+          </select>
+        </div>
+        <div class="field" style="width:120px">
+          <label for="bt-size">Order Size ($)</label>
+          <input id="bt-size" type="number" value="5000" min="100" step="500" />
+        </div>
+        <div class="field" style="width:110px">
+          <label for="bt-priority">Sol Priority $</label>
+          <input id="bt-priority" type="number" value="0.02" min="0" step="0.01" />
+        </div>
+        <div class="field" style="width:110px">
+          <label for="bt-limit">Window (Hrs)</label>
+          <select id="bt-limit">
+            <option value="72">72h (3d)</option>
+            <option value="168" selected>168h (7d)</option>
+            <option value="336">336h (14d)</option>
+          </select>
+        </div>
+        <button id="bt-run" class="btn btn-primary">Run Slippage Backtest</button>
+      </div>
+      <div id="bt-output"><div class="loading">Select a pool and run slippage-adjusted backtest…</div></div>
+      <footer id="bt-provenance" class="provenance-foot"></footer>
+    </section>
+
+    <!-- TAB 3: SOLANA ONCHAIN AUDIT -->
+    <section id="view-audit" class="view-panel">
+      <div class="control-bar">
+        <div class="field grow">
+          <label for="audit-pool-input">Solana Pool Risk &amp; Binary SPL Mint Gate</label>
+          <input id="audit-pool-input" type="text" placeholder="Paste Solana pool address" />
+        </div>
+        <button id="audit-pool-run" class="btn btn-primary">Audit Pool &amp; Mint</button>
+      </div>
+      <div id="audit-pool-output" style="margin-bottom:16px"></div>
+
+      <div class="control-bar">
+        <div class="field grow">
+          <label for="audit-wallet-input">Solana Wallet Execution Slippage Audit (Mainnet RPC + CoinGecko Spot)</label>
+          <input id="audit-wallet-input" type="text" placeholder="Paste any Solana Base58 wallet address or connect Phantom" />
+        </div>
+        <button id="audit-wallet-run" class="btn btn-primary">Audit Wallet Swaps</button>
+      </div>
+      <div id="audit-wallet-output"></div>
+      <footer id="audit-provenance" class="provenance-foot"></footer>
+    </section>
+
+    <!-- TAB 4: PERP FUNDING & BASIS RADAR -->
+    <section id="view-funding" class="view-panel">
+      <div class="control-bar">
+        <div class="field grow">
+          <label>Solana Ecosystem Perpetual Derivatives Divergence</label>
+          <div class="mono" style="color:var(--text-secondary);padding-top:6px">
+            Cross-venue funding spreads, open interest weighting &amp; spot-perp basis sourced live from CoinGecko Derivatives API.
+          </div>
+        </div>
+        <button id="funding-refresh" class="btn btn-primary">Refresh Derivatives</button>
+      </div>
+      <div id="funding-output"><div class="loading">Loading CoinGecko derivatives…</div></div>
+      <footer id="funding-provenance" class="provenance-foot"></footer>
+    </section>
+  </main>
+
+  <script src="/static/charts.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
