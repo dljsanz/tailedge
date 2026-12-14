@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-38bdf8?style=flat-square)](LICENSE)
 
 > **Built for the Long Tail: CoinGecko API Hackathon on Solana — Trading & Financial Markets Track**  
-> Built by **SANZ Dev** (`dljsanz`)
+> Built by **SANZ Dev** (`dljsanz`) · **1080p Demo Video**: [Watch / Download `tailedge_demo.mp4` (v1.0.0 Release)](https://github.com/dljsanz/tailedge/releases/download/v1.0.0/tailedge_demo.mp4)
 
 **TailEdge** is a deterministic quantitative risk terminal for Solana liquidity providers and DEX traders. Headline APYs and zero-slippage backtests routinely hide severe impermanent loss, thin-pool market impact, and SPL token authority risks on Solana's long tail. TailEdge computes exact closed-form CLMM LP returns, runs survivorship-free AMM slippage backtests, audits real Solana wallet executions, and tracks cross-venue perpetual funding divergences—with every figure traceable to live **CoinGecko API** and **Solana Mainnet RPC** data.
 
